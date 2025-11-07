@@ -1,0 +1,99 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>OKTA Callback</title>
+    <script>
+        async function processOktaResponse() {
+            console.log("OKTA callback page loaded.");
+
+            var params = new URLSearchParams(window.location.search);
+            var authCode = params.get("code");
+
+            if (!authCode) {
+                console.error("No authorization code found!");
+                document.body.innerHTML = "<h2>Error: No authorization code found!</h2>";
+                return;
+            }
+
+            console.log("Authorization code received:", authCode);
+            //console.log("Authorization code received:", authCode);
+
+            var codeVerifier = localStorage.getItem("codeVerifier");
+            if (!codeVerifier) {
+                console.error("Code verifier is missing!");
+                document.body.innerHTML = "<h2>Error: Code verifier is missing!</h2>";
+                return;
+            }
+
+            try {
+
+                // Get the current domain (e.g., https://auth.qa.archivecloud.net:10443)
+                const baseUrl = window.location.origin;
+
+                //let response = await fetch("https://localhost:44359/api/auth/okta/token-exchange", {
+                //    method: "POST",
+                //    headers: { "Content-Type": "application/json" },
+                //    body: JSON.stringify({ code: authCode, code_verifier: codeVerifier })
+                //});
+
+                let org = localStorage.getItem("oktaOrg");
+
+                if (!org) {
+                    console.error("Okta Org name is missing in localStorage!");
+                    document.body.innerHTML = "<h2>Error: Missing Okta organization name.</h2>";
+                    return;
+                }
+
+                let response = await fetch(`${baseUrl}/api/auth/okta/token-exchange?org=${org}`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ code: authCode, code_verifier: codeVerifier })
+                });
+
+                let data = await response.json();
+
+                if (data.access_token) {
+                    console.log("OKTA Access Token Retrieved");
+                    //console.log("OKTA Access Token:", data.access_token);
+                    localStorage.setItem("idToken", data.access_token);
+
+                    // Remove the code from the URL
+                    if (window.history && typeof window.history.replaceState === "function") {
+                        window.history.replaceState({}, document.title, window.location.pathname);
+                    } else {
+                        console.warn("window.history.replaceState is not available.");
+                    }
+
+                    // Store authentication success flag before redirecting
+                    localStorage.setItem("oktaAuthenticated", "true");
+
+                    // Redirect to main page after a short delay
+                    //setTimeout(() => {
+                    //    console.log("Redirecting to main page...");
+                    //    window.location.href = "https://localhost:44359/add-in/MessagePane/dev-GenericMessageRead.html?oktaLoginSuccess=true";
+                    //}, 2000); // 2-second delay
+
+                    setTimeout(() => {
+                        console.log("Redirecting to main page...");
+                        window.location.href = `${baseUrl}/add-in/MessagePane/dev-GenericMessageRead.html?oktaLoginSuccess=true`;
+                    }, 2000); // 2-second delay
+
+                } else {
+                    console.error("Failed to retrieve OKTA token:", data);
+                    document.body.innerHTML = "<h2>Error retrieving OKTA token</h2>";
+                }
+            } catch (error) {
+                console.error("Error calling OKTA token endpoint:", error);
+                document.body.innerHTML = "<h2>Unexpected error occurred</h2>";
+            }
+        }
+
+        // Call function on page load
+        window.onload = processOktaResponse;
+    </script>
+</head>
+<body>
+
+</body>
+</html>

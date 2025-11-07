@@ -1,0 +1,73 @@
+# Compiled output
+[Dd]ebug/
+[Dd]ebugPublic/
+[Rr]elease/
+[Rr]eleases/
+[Bb]in/
+[Oo]bj/
+/publish
+/App_Data
+
+# Visual Studio files
+*.csproj.user
+*.sln.user
+*.suo
+*.vssscc
+*.vspscc
+*.userprefs
+*.cachefile
+*.VC.db
+*.VC.opendb
+*.opensdf
+*.sdf
+*.tlog
+*.vs/
+*.DotSettings.user
+*.DotSettings
+
+# NuGet packages
+/packages/
+*.nupkg
+*.snupkg
+
+# Test results
+/TestResults/
+*.trx
+*.coverage
+*.opencover.json
+
+# Build results
+*.exe
+*.dll
+*.pdb
+*.ilk
+*.resources
+*.targets
+*.user
+*.cache
+*.vsmdi
+*.testsettings
+*.shproj
+*.rptproj
+*.dbmdl
+*.deployproj
+*.pfx
+*.publishsettings
+*.refresh
+*.orig
+*.swp
+*.log
+*.bak
+*.tmp
+*.dump
+
+# Rider files (if you use Rider)
+.idea/
+*.iml
+
+# OS generated files
+.DS_Store
+Thumbs.db
+
+#Other
+/_ReSharper.*

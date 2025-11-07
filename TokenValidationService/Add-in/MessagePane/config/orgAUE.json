@@ -1,0 +1,7 @@
+﻿{
+  "okta": {
+    "clientId": "0oawnf5vbzOP2fCeR697",
+    "domain": "https://integrator-7776297.okta.com",
+    "redirectUri": "https://localhost:44359/api/auth/okta/callback"
+  }
+}
