@@ -77,11 +77,9 @@ namespace EvcOutlookWebAddInWeb.Repositories
             }
         }
 
-        #region Private Helper Methods
 
         /// <summary>
         /// Deserialize JSON string to OktaConfigDto
-        /// Handles both formats: { "okta": { ... } } or directly { "clientId": "...", ... }
         /// </summary>
         private OktaConfigDto DeserializeOktaConfig(string json)
         {
@@ -92,29 +90,27 @@ namespace EvcOutlookWebAddInWeb.Repositories
 
             try
             {
-                // First, try to deserialize directly to OktaConfigDto
+                // Deserialize directly to OktaConfigDto
                 var oktaDto = JsonConvert.DeserializeObject<OktaConfigDto>(json);
-                if (oktaDto != null && !string.IsNullOrEmpty(oktaDto.ClientId))
+                
+                // Validate that required properties
+                if (oktaDto != null && 
+                    (string.IsNullOrEmpty(oktaDto.ClientId) || 
+                     string.IsNullOrEmpty(oktaDto.Domain) || 
+                     string.IsNullOrEmpty(oktaDto.RedirectUri)))
                 {
-                    return oktaDto;
+                    throw new InvalidOperationException(
+                        $"OKTA configuration is incomplete. JSON: {json}. " +
+                        $"ClientId: '{oktaDto.ClientId}', Domain: '{oktaDto.Domain}', RedirectUri: '{oktaDto.RedirectUri}'");
                 }
-
-                // If that doesn't work, try parsing as nested structure with "okta" wrapper
-                dynamic jsonObj = JsonConvert.DeserializeObject(json);
-                if (jsonObj?.okta != null)
-                {
-                    return JsonConvert.DeserializeObject<OktaConfigDto>(jsonObj.okta.ToString());
-                }
-
-                return null;
+                
+                return oktaDto;
             }
-            catch (JsonException)
+            catch (JsonException ex)
             {
-                // If deserialization fails, return null
-                return null;
+                // Provide more detailed error information
+                throw new JsonException($"Failed to deserialize OKTA configuration. JSON: {json}", ex);
             }
         }
-
-        #endregion
     }
 }

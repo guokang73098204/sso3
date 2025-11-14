@@ -13,12 +13,12 @@
 	<Id>c0910b9d-3406-480b-8a30-def7c064cf23</Id>
 
 	<!--Version. Updates from the store only get triggered if there is a version change. -->
-	<Version>2.0.0.0</Version>
+	<Version>2.0.0.1</Version>
 	<ProviderName>Arctera Technologies LLC</ProviderName>
 	<DefaultLocale>en-US</DefaultLocale>
 	<!-- The display name of your add-in. Used on the store and various places of the Office UI such as the add-ins dialog. -->
-	<DisplayName DefaultValue="Arctera Alta Archiving, Personal Archive" />
-	<Description DefaultValue="This add-in allows you to access your Arctera Alta Archiving, Personal Archive from Outlook and Outlook Web. Supported on Outlook 2013 or later on Windows and Outlook 2016 or later on Mac."/>
+	<DisplayName DefaultValue="Arctera Insight Archiving, Personal Archive" />
+	<Description DefaultValue="This add-in allows you to access your Arctera Insight Archiving, Personal Archive from Outlook and Outlook Web. Supported on Outlook 2013 or later on Windows and Outlook 2016 or later on Mac."/>
 	<IconUrl DefaultValue="https://auth.uk1.archivecloud.net:10443/add-in/images/icon64.png"/>
 	<HighResolutionIconUrl DefaultValue="https://auth.uk1.archivecloud.net:10443/add-in/images/icon128.png" />
 
@@ -118,10 +118,10 @@
 				<bt:Url id="messageReadTaskPaneUrl" DefaultValue="https://auth.uk1.archivecloud.net:10443/add-in/MessagePane/uk-GenericMessageRead.html"/>
 			</bt:Urls>
 			<bt:ShortStrings>
-				<bt:String id="groupLabel" DefaultValue="Arctera Alta Archiving Add-in Group"/>
-				<bt:String id="customTabLabel"  DefaultValue="Arctera Alta Archiving Add-in Tab"/>
-				<bt:String id="paneReadButtonLabel" DefaultValue="Arctera Alta Archiving, Personal Archive "/>
-				<bt:String id="paneReadSuperTipTitle" DefaultValue="Access to your Arctera Alta Archiving Personal Archive"/>
+				<bt:String id="groupLabel" DefaultValue="Arctera Insight Archiving Add-in Group"/>
+				<bt:String id="customTabLabel"  DefaultValue="Arctera Insight Archiving Add-in Tab"/>
+				<bt:String id="paneReadButtonLabel" DefaultValue="Arctera Insight Archiving, Personal Archive "/>
+				<bt:String id="paneReadSuperTipTitle" DefaultValue="Access to your Arctera Insight Archiving Personal Archive"/>
 			</bt:ShortStrings>
 			<bt:LongStrings>
 				<bt:String id="paneReadSuperTipDescription" DefaultValue="Opens a pane displaying all available properties."/>
@@ -171,10 +171,10 @@
 					<bt:Url id="messageReadTaskPaneUrl" DefaultValue="https://auth.uk1.archivecloud.net:10443/add-in/MessagePane/uk-GenericMessageRead.html"/>
 				</bt:Urls>
 				<bt:ShortStrings>
-					<bt:String id="groupLabel" DefaultValue="Arctera Alta Archiving Add-in Group"/>
-					<bt:String id="customTabLabel"  DefaultValue="Arctera Alta Archiving Add-in Tab"/>
-					<bt:String id="paneReadButtonLabel" DefaultValue="Arctera Alta Archiving, Personal Archive "/>
-					<bt:String id="paneReadSuperTipTitle" DefaultValue="Access to your Arctera Alta Archiving Personal Archive"/>
+					<bt:String id="groupLabel" DefaultValue="Arctera Insight Archiving Add-in Group"/>
+					<bt:String id="customTabLabel"  DefaultValue="Arctera Insight Archiving Add-in Tab"/>
+					<bt:String id="paneReadButtonLabel" DefaultValue="Arctera Insight Archiving, Personal Archive "/>
+					<bt:String id="paneReadSuperTipTitle" DefaultValue="Access to your Arctera Insight Archiving Personal Archive"/>
 				</bt:ShortStrings>
 				<bt:LongStrings>
 					<bt:String id="paneReadSuperTipDescription" DefaultValue="Opens a pane displaying all available properties."/>

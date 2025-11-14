@@ -13,13 +13,14 @@
   <Id>618a4987-d3aa-4400-9039-b8d8fc079b9c</Id>
 
   <!--Version. Updates from the store only get triggered if there is a version change. -->
-  <Version>2.0.0.0</Version>
+  <Version>2.0.0.1</Version>
   <ProviderName>Arctera Technologies LLC</ProviderName>
   <DefaultLocale>en-US</DefaultLocale>
   <!-- The display name of your add-in. Used on the store and various places of the Office UI such as the add-ins dialog. -->
-  <DisplayName DefaultValue="Arctera Alta Archiving, Personal Archive" />
-  <Description DefaultValue="This add-in allows you to access your Arctera Alta Archiving, Personal Archive from Outlook and Outlook Web. Supported on Outlook 2013 or later on Windows and Outlook 2016 or later on Mac."/>
-  <IconUrl DefaultValue="https://auth.mia.archivecloud.net:10443/add-in/images/icon64.png"/>
+  <DisplayName DefaultValue="Arctera Insight Archiving, Personal Archive" />
+  <Description DefaultValue="This add-in allows you to access your Arctera Insight Archiving, Personal Archive from Outlook and Outlook Web. Supported on Outlook 2013 or later on Windows and Outlook 2016 or later on Mac."/>
+  <!-- <IconUrl DefaultValue="https://auth.mia.archivecloud.net:10443/add-in/images/icon64.png"/> -->
+  <IconUrl DefaultValue="https://localhost:5001/add-in/images/icon64.png"/>  
   <HighResolutionIconUrl DefaultValue="https://auth.mia.archivecloud.net:10443/add-in/images/icon128.png" />
 
   <SupportUrl DefaultValue="https://veritashelp.com/CS?locale=EN_US%26vid=v95262602_v107328186%26ProdId=EVCP%26context=EVCP1.0" />
@@ -43,7 +44,9 @@
   <FormSettings>
     <Form xsi:type="ItemRead">
       <DesktopSettings>
-        <SourceLocation DefaultValue="https://auth.mia.archivecloud.net:10443/add-in/MessagePane/MessageRead.html"/>
+		  <!-- <SourceLocation DefaultValue="https://localhost:5001/add-in/MessagePane/MessageRead.html?cid=66FFBB0F-C1CC-4327-83CA-F08081C33E4C"/> -->
+		  <SourceLocation DefaultValue="https://localhost:5001/add-in/MessagePane/MessageRead.html"/>      		  
+        <!--<SourceLocation DefaultValue="https://auth.mia.archivecloud.net:10443/add-in/MessagePane/MessageRead.html"/>-->
         <RequestedHeight>250</RequestedHeight>
       </DesktopSettings>
     </Form>
@@ -107,14 +110,17 @@
         <bt:Image id="icon80" DefaultValue="https://auth.mia.archivecloud.net:10443/add-in/images/icon80.png"/>
       </bt:Images>
       <bt:Urls>
-        <bt:Url id="functionFile" DefaultValue="https://auth.mia.archivecloud.net:10443/add-in/FunctionFile/FunctionFile.html"/>
-        <bt:Url id="messageReadTaskPaneUrl" DefaultValue="https://auth.mia.archivecloud.net:10443/add-in/MessagePane/MessageRead.html"/>
+        <!--<bt:Url id="functionFile" DefaultValue="https://auth.mia.archivecloud.net:10443/add-in/FunctionFile/FunctionFile.html"/>
+        <bt:Url id="messageReadTaskPaneUrl" DefaultValue="https://auth.mia.archivecloud.net:10443/add-in/MessagePane/MessageRead.html"/>-->
+		  <bt:Url id="functionFile" DefaultValue="https://localhost:5001/add-in/FunctionFile/FunctionFile.html"/>
+		  <!-- <bt:Url id="messageReadTaskPaneUrl" DefaultValue="https://localhost:5001/add-in/MessagePane/MessageRead.html?cid=66FFBB0F-C1CC-4327-83CA-F08081C33E4C"/>	   -->
+		  <bt:Url id="messageReadTaskPaneUrl" DefaultValue="https://localhost:5001/add-in/MessagePane/MessageRead.html"/>      
       </bt:Urls>
       <bt:ShortStrings>
-	      <bt:String id="groupLabel" DefaultValue="Arctera Alta Archiving Add-in Group"/>
-	      <bt:String id="customTabLabel"  DefaultValue="Arctera Alta Archiving Add-in Tab"/>
-	      <bt:String id="paneReadButtonLabel" DefaultValue="Arctera Alta Archiving, Personal Archive "/>
-	      <bt:String id="paneReadSuperTipTitle" DefaultValue="Access to your Arctera Alta Archiving Personal Archive"/>
+	      <bt:String id="groupLabel" DefaultValue="Arctera Insight Archiving Add-in Group"/>
+	      <bt:String id="customTabLabel"  DefaultValue="Arctera Insight Archiving Add-in Tab"/>
+	      <bt:String id="paneReadButtonLabel" DefaultValue="Arctera Insight Archiving, Personal Archive "/>
+	      <bt:String id="paneReadSuperTipTitle" DefaultValue="Access to your Arctera Insight Archiving Personal Archive"/>
       </bt:ShortStrings>
       <bt:LongStrings>
         <bt:String id="paneReadSuperTipDescription" DefaultValue="Opens a pane displaying all available properties."/>
@@ -160,14 +166,18 @@
           <bt:Image id="icon80" DefaultValue="https://auth.mia.archivecloud.net:10443/add-in/images/icon80.png"/>
         </bt:Images>
         <bt:Urls>
-          <bt:Url id="functionFile" DefaultValue="https://auth.mia.archivecloud.net:10443/add-in/FunctionFile/FunctionFile.html"/>
-          <bt:Url id="messageReadTaskPaneUrl" DefaultValue="https://auth.mia.archivecloud.net:10443/add-in/MessagePane/MessageRead.html"/>
-        </bt:Urls>
+          <!--<bt:Url id="functionFile" DefaultValue="https://auth.mia.archivecloud.net:10443/add-in/FunctionFile/FunctionFile.html"/>
+          <bt:Url id="messageReadTaskPaneUrl" DefaultValue="https://auth.mia.archivecloud.net:10443/add-in/MessagePane/MessageRead.html"/>-->
+			<!-- <bt:Url id="functionFile" DefaultValue="https://auth.mia.archivecloud.net:10443/add-in/FunctionFile/FunctionFile.html"/> -->
+			<bt:Url id="functionFile" DefaultValue="https://localhost:5001/add-in/FunctionFile/FunctionFile.html"/>
+			<!-- <bt:Url id="messageReadTaskPaneUrl" DefaultValue="https://localhost:5001/add-in/MessagePane/MessageRead.html?cid=66FFBB0F-C1CC-4327-83CA-F08081C33E4C"/> -->
+			<bt:Url id="messageReadTaskPaneUrl" DefaultValue="https://localhost:5001/add-in/MessagePane/MessageRead.html"/>      
+		</bt:Urls>
         <bt:ShortStrings>
-	        <bt:String id="groupLabel" DefaultValue="Arctera Alta Archiving Add-in Group"/>
-	        <bt:String id="customTabLabel"  DefaultValue="Arctera Alta Archiving Add-in Tab"/>
-	        <bt:String id="paneReadButtonLabel" DefaultValue="Arctera Alta Archiving, Personal Archive "/>
-	        <bt:String id="paneReadSuperTipTitle" DefaultValue="Access to your Arctera Alta Archiving Personal Archive"/>
+	        <bt:String id="groupLabel" DefaultValue="Arctera Insight Archiving Add-in Group"/>
+	        <bt:String id="customTabLabel"  DefaultValue="Arctera Insight Archiving Add-in Tab"/>
+	        <bt:String id="paneReadButtonLabel" DefaultValue="Arctera Insight Archiving, Personal Archive "/>
+	        <bt:String id="paneReadSuperTipTitle" DefaultValue="Access to your Arctera Insight Archiving Personal Archive"/>
         </bt:ShortStrings>
         <bt:LongStrings>
           <bt:String id="paneReadSuperTipDescription" DefaultValue="Opens a pane displaying all available properties."/>
@@ -175,8 +185,9 @@
       </Resources>
       <WebApplicationInfo>
         <Id>7176efe5-e954-4aed-b5c8-f5c85a980d3a</Id>
-        <Resource>api://auth.mia.archivecloud.net:10443/7176efe5-e954-4aed-b5c8-f5c85a980d3a</Resource>
-        <Scopes>
+        <!--<Resource>api://auth.mia.archivecloud.net:10443/7176efe5-e954-4aed-b5c8-f5c85a980d3a</Resource>-->
+		  <Resource>api://localhost:5001/7176efe5-e954-4aed-b5c8-f5c85a980d3a</Resource>
+		  <Scopes>
           <Scope>profile</Scope>
           <Scope>openid</Scope>
         </Scopes>

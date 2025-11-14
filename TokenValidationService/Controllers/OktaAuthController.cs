@@ -1,4 +1,6 @@
 ﻿using EvcOutlookWebAddInWeb.Models;
+using EvcOutlookWebAddInWeb.Services;
+using EvcOutlookWebAddInWeb.Repositories;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
@@ -38,6 +40,7 @@ namespace EvcOutlookWebAddInWeb.Controllers
         {
             var queryParams = HttpContext.Current.Request.QueryString;
             string code = queryParams["code"];
+            string state = queryParams["state"];
 
             if (string.IsNullOrEmpty(code))
             {
@@ -47,6 +50,12 @@ namespace EvcOutlookWebAddInWeb.Controllers
             // Dynamically build redirect based on the domain of the incoming request
             string host = HttpContext.Current.Request.Url.GetLeftPart(UriPartial.Authority);
             string frontendRedirect = $"{host}/add-in/MessagePane/okta-callback.html?code={code}";
+            
+            // Include state parameter if present
+            if (!string.IsNullOrEmpty(state))
+            {
+                frontendRedirect += $"&state={HttpUtility.UrlEncode(state)}";
+            }
 
             return Redirect(frontendRedirect);
         }
@@ -112,10 +121,10 @@ namespace EvcOutlookWebAddInWeb.Controllers
 
         [HttpPost]
         [Route("api/auth/okta/token-exchange")]
-        public async Task<IHttpActionResult> ExchangeOktaToken([FromUri] string org, [FromBody] OktaRequest request)
+        public async Task<IHttpActionResult> ExchangeOktaToken([FromUri] string cid, [FromBody] OktaRequest request)
         {
-            if (string.IsNullOrEmpty(org))
-                return BadRequest("Missing organization name.");
+            if (string.IsNullOrEmpty(cid))
+                return BadRequest("Missing Customer ID (CID).");
 
             if (request == null || string.IsNullOrEmpty(request.code))
             {
@@ -127,23 +136,31 @@ namespace EvcOutlookWebAddInWeb.Controllers
                 return BadRequest("Code verifier is missing.");
             }
 
-            OrgConfig config = new OrgConfig();
+            // Parse and validate CID as GUID
+            if (!Guid.TryParse(cid, out Guid cidGuid))
+            {
+                return BadRequest("Invalid CID format. Expected GUID format.");
+            }
+
+            OktaConfigDto config;
             try 
             {
-                config = LoadOrgConfig(org);
+                var oktaConfigService = new OktaConfigService(new OktaConfigRepository());
+                config = await oktaConfigService.GetConfigurationByCidAsync(cidGuid);
+                
+                if (config == null)
+                {
+                    return Content(HttpStatusCode.NotFound, $"No OKTA configuration found for CID: {cid}");
+                }
             }
             catch(Exception ex)
             {
-                return InternalServerError(new Exception($"Failed to load organization configuration: {ex.Message}", ex));
+                return InternalServerError(new Exception($"Failed to load OKTA configuration for CID {cid}: {ex.Message}", ex));
             }
-            string tokenEndpoint = $"{config.okta.domain}/oauth2/default/v1/token";
-            string clientId = config.okta.clientId;
-            string redirectUri = config.okta.redirectUri; // Must match OKTA settings
 
-            // Exchange the authorization code for an access token
-            //string tokenEndpoint = "https://dev-47544291.okta.com/oauth2/default/v1/token";
-            //string clientId = "0oante5hcoQc02NUp5d7";
-            //string redirectUri = "https://localhost:44359/api/auth/okta/callback"; // Must match OKTA settings
+            string tokenEndpoint = $"{config.Domain}/oauth2/default/v1/token";
+            string clientId = config.ClientId;
+            string redirectUri = config.RedirectUri; // Must match OKTA settings
 
             try
             {
@@ -185,16 +202,16 @@ namespace EvcOutlookWebAddInWeb.Controllers
             }
         }
 
-        private OrgConfig LoadOrgConfig(string orgName)
-        {
-            string configPath = HttpContext.Current.Server.MapPath($"~/Add-in/MessagePane/config/{orgName}.json");
-            if (!File.Exists(configPath))
-            {
-                throw new FileNotFoundException($"Config file not found: {configPath}");
-            }
+        //private OrgConfig LoadOrgConfig(string orgName)
+        //{
+        //    string configPath = HttpContext.Current.Server.MapPath($"~/Add-in/MessagePane/config/{orgName}.json");
+        //    if (!File.Exists(configPath))
+        //    {
+        //        throw new FileNotFoundException($"Config file not found: {configPath}");
+        //    }
 
-            string json = File.ReadAllText(configPath);
-            return JsonConvert.DeserializeObject<OrgConfig>(json);
-        }
+        //    string json = File.ReadAllText(configPath);
+        //    return JsonConvert.DeserializeObject<OrgConfig>(json);
+        //}
     }
 }

@@ -93,6 +93,8 @@ async function loadOrgConfig() {
         console.log("Loaded organization config from database:", config);
 
         localStorage.setItem("oktaCid", cid);  // Store CID into local storage
+        console.log("Stored oktaCid:", cid);
+
         setupOktaSignIn(config);
     } catch (error) {
         console.error("Error loading organization config from database:", error);
@@ -107,6 +109,11 @@ async function setupOktaSignIn(config) {
     }
 
     const { clientId, domain, redirectUri } = config.okta;
+
+    // Debug logs for OKTA configuration
+    console.log("OKTA clientId:", clientId);
+    console.log("OKTA domain:", domain);
+    console.log("OKTA redirectUri:", redirectUri);
 
     if (!clientId || !domain || !redirectUri) {
         console.error("Incomplete Okta config. Expected clientId, domain, and redirectUri.");
@@ -246,12 +253,24 @@ async function getOktaToken() {
     }
     
     const config = await response.json();
+    console.log("Loaded OKTA config for token generation:", config);
+
+    // Store the organization info in localStorage BEFORE redirecting
+    localStorage.setItem("oktaCid", cid);
+    console.log("Stored oktaCid:", cid);
 
     const { clientId, domain, redirectUri } = config.okta || {};
 
     // Generate a secure random code verifier
     var codeVerifier = generateCodeVerifier();
     localStorage.setItem("codeVerifier", codeVerifier);
+
+    const config = await response.json();
+    console.log("Loaded OKTA config for token generation:", config);
+
+    // Store the organization info in localStorage BEFORE redirecting
+    localStorage.setItem("oktaCid", cid);
+    console.log("Stored oktaCid:", cid);
 
     // Create a code challenge using SHA-256
     var codeChallenge = await generateCodeChallenge(codeVerifier);
@@ -261,17 +280,35 @@ async function getOktaToken() {
         + `&response_type=code`
         + `&scope=openid profile email`
         + `&redirect_uri=${encodeURIComponent(redirectUri)}`
-        + `&state=12345`
-        + `&nonce=67890`
+        + `&state=${state}`
+        + `&nonce=${nonce}`
         + `&code_challenge=${codeChallenge}`
         + `&code_challenge_method=S256`
         + `&prompt=login`;  // Ensures OKTA always asks for credentials
+
+    // Debug: Show what's in localStorage before redirect
+    console.log("Before OKTA redirect - localStorage contents:");
+    console.log("oktaCid:", localStorage.getItem("oktaCid"));
+    console.log("codeVerifier:", localStorage.getItem("codeVerifier"));
 
     // Redirect to OKTA login
     window.location.href = authUrl;
 }
 
-// Function to generate a random code verifier (43-128 chars)
+// Function to generate a random string for state and nonce
+function generateRandomString(length = 32) {
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+    let result = '';
+    const array = new Uint8Array(length);
+    window.crypto.getRandomValues(array);
+
+    for (let i = 0; i < length; i++) {
+        result += chars.charAt(array[i] % chars.length);
+    }
+    return result;
+}
+
+// Function to generate a random code verifier
 function generateCodeVerifier() {
     var array = new Uint8Array(32);
     window.crypto.getRandomValues(array);

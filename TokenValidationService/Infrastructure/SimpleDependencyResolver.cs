@@ -15,8 +15,6 @@ namespace EvcOutlookWebAddInWeb.Infrastructure
 
         public SimpleDependencyResolver()
         {
-            // Register dependencies using stored procedures (no EF)
-            
             // Repositories - connection string comes from Web.config
             _registrations[typeof(IOktaConfigRepository)] = () => new OktaConfigRepository();
 
@@ -50,7 +48,6 @@ namespace EvcOutlookWebAddInWeb.Infrastructure
 
         public void Dispose()
         {
-            // Cleanup if needed
         }
     }
 }

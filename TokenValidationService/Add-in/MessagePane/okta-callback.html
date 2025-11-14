@@ -4,11 +4,38 @@
     <meta charset="utf-8" />
     <title>OKTA Callback</title>
     <script>
+        // Function to validate OAuth callback state parameter
+        function validateOAuthState(returnedState, expectedStateKey = 'oauth_state') {
+            const storedState = sessionStorage.getItem(expectedStateKey);
+            if (!returnedState || !storedState || returnedState !== storedState) {
+                console.error('OAuth state validation failed - possible CSRF attack');
+                return false;
+            }
+            // Clean up stored state after successful validation
+            sessionStorage.removeItem(expectedStateKey);
+            return true;
+        }
+
         async function processOktaResponse() {
             console.log("OKTA callback page loaded.");
 
             var params = new URLSearchParams(window.location.search);
             var authCode = params.get("code");
+            var returnedState = params.get("state");
+
+            // Check if state parameter is present
+            if (!returnedState) {
+                console.error("No state parameter found in callback URL!");
+                document.body.innerHTML = "<h2>Error: Missing state parameter. Invalid OAuth callback.</h2>";
+                return;
+            }
+
+            // Validate state parameter to prevent CSRF attacks
+            if (!validateOAuthState(returnedState, 'oktaState')) {
+                console.error("OKTA OAuth state validation failed!");
+                document.body.innerHTML = "<h2>Security Error: Invalid state parameter. Possible CSRF attack detected.</h2>";
+                return;
+            }
 
             if (!authCode) {
                 console.error("No authorization code found!");
@@ -17,7 +44,7 @@
             }
 
             console.log("Authorization code received:", authCode);
-            //console.log("Authorization code received:", authCode);
+            console.log("OAuth state validation passed");
 
             var codeVerifier = localStorage.getItem("codeVerifier");
             if (!codeVerifier) {
@@ -31,21 +58,19 @@
                 // Get the current domain (e.g., https://auth.qa.archivecloud.net:10443)
                 const baseUrl = window.location.origin;
 
-                //let response = await fetch("https://localhost:44359/api/auth/okta/token-exchange", {
-                //    method: "POST",
-                //    headers: { "Content-Type": "application/json" },
-                //    body: JSON.stringify({ code: authCode, code_verifier: codeVerifier })
-                //});
+                let cid = localStorage.getItem("oktaCid");
 
-                let org = localStorage.getItem("oktaOrg");
+                // Debug logging
+                console.log("localStorage oktaCid:", cid);
+                console.log("All localStorage keys:", Object.keys(localStorage));
 
-                if (!org) {
-                    console.error("Okta Org name is missing in localStorage!");
-                    document.body.innerHTML = "<h2>Error: Missing Okta organization name.</h2>";
+                if (!cid) {
+                    console.error("CID is missing in localStorage!");
+                    document.body.innerHTML = "<h2>Error: Missing Customer ID (CID).</h2>";
                     return;
                 }
 
-                let response = await fetch(`${baseUrl}/api/auth/okta/token-exchange?org=${org}`, {
+                let response = await fetch(`${baseUrl}/api/auth/okta/token-exchange?cid=${cid}`, {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({ code: authCode, code_verifier: codeVerifier })
@@ -68,15 +93,13 @@
                     // Store authentication success flag before redirecting
                     localStorage.setItem("oktaAuthenticated", "true");
 
-                    // Redirect to main page after a short delay
-                    //setTimeout(() => {
-                    //    console.log("Redirecting to main page...");
-                    //    window.location.href = "https://localhost:44359/add-in/MessagePane/dev-GenericMessageRead.html?oktaLoginSuccess=true";
-                    //}, 2000); // 2-second delay
+                    // Get the target HTML file from localStorage, fallback to dev if not set
+                    const targetHtmlFile = localStorage.getItem("targetHtmlFile") || "dev-GenericMessageRead.html";
+                    console.log(`Using target HTML file from localStorage: ${targetHtmlFile}`);
 
                     setTimeout(() => {
                         console.log("Redirecting to main page...");
-                        window.location.href = `${baseUrl}/add-in/MessagePane/dev-GenericMessageRead.html?oktaLoginSuccess=true`;
+                        window.location.href = `${baseUrl}/add-in/MessagePane/${targetHtmlFile}?oktaLoginSuccess=true`;
                     }, 2000); // 2-second delay
 
                 } else {

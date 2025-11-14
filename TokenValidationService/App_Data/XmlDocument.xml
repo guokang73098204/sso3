@@ -486,12 +486,6 @@
             API Controller for managing OKTA configurations
             </summary>
         </member>
-        <member name="M:EvcOutlookWebAddInWeb.Controllers.OktaConfigController.#ctor(EvcOutlookWebAddInWeb.Services.IOktaConfigService)">
-            <summary>
-            Constructor with dependency injection
-            </summary>
-            <param name="oktaConfigService">OKTA configuration service</param>
-        </member>
         <member name="M:EvcOutlookWebAddInWeb.Controllers.OktaConfigController.GetConfigurationByCid(System.Guid)">
             <summary>
             Get OKTA configuration by Customer ID (CID)
@@ -803,7 +797,6 @@
         <member name="M:EvcOutlookWebAddInWeb.Repositories.OktaConfigRepository.DeserializeOktaConfig(System.String)">
             <summary>
             Deserialize JSON string to OktaConfigDto
-            Handles both formats: { "okta": { ... } } or directly { "clientId": "...", ... }
             </summary>
         </member>
         <member name="T:EvcOutlookWebAddInWeb.Services.IOktaConfigService">
@@ -817,22 +810,6 @@
             </summary>
             <param name="cid">Customer Identifier (GUID)</param>
             <returns>OKTA configuration or null if not found</returns>
-        </member>
-        <member name="T:EvcOutlookWebAddInWeb.Services.OktaConfigService">
-            <summary>
-            Service implementation for OKTA Configuration business logic
-            </summary>
-        </member>
-        <member name="M:EvcOutlookWebAddInWeb.Services.OktaConfigService.#ctor(EvcOutlookWebAddInWeb.Repositories.IOktaConfigRepository)">
-            <summary>
-            Constructor with dependency injection
-            </summary>
-            <param name="repository">OKTA configuration repository</param>
-        </member>
-        <member name="M:EvcOutlookWebAddInWeb.Services.OktaConfigService.GetConfigurationByCidAsync(System.Guid)">
-            <summary>
-            Get OKTA configuration by Customer ID (CID)
-            </summary>
         </member>
     </members>
 </doc>

@@ -1,9 +1,11 @@
 using System;
+using System.Configuration;
 using System.Net;
 using System.Net.Http;
 using System.Threading.Tasks;
 using System.Web.Http;
 using EvcOutlookWebAddInWeb.Models;
+using EvcOutlookWebAddInWeb.Repositories;
 using EvcOutlookWebAddInWeb.Services;
 
 namespace EvcOutlookWebAddInWeb.Controllers
@@ -16,10 +18,9 @@ namespace EvcOutlookWebAddInWeb.Controllers
     {
         private readonly IOktaConfigService _oktaConfigService;
 
-        /// <summary>
-        /// Constructor with dependency injection
-        /// </summary>
-        /// <param name="oktaConfigService">OKTA configuration service</param>
+        public OktaConfigController(): this(new OktaConfigService(new OktaConfigRepository()))
+        { }
+
         public OktaConfigController(IOktaConfigService oktaConfigService)
         {
             _oktaConfigService = oktaConfigService ?? throw new ArgumentNullException(nameof(oktaConfigService));
@@ -49,7 +50,7 @@ namespace EvcOutlookWebAddInWeb.Controllers
                     return NotFound();
                 }
 
-                // Wrap in "okta" property for frontend compatibility
+                // Wrap in "okta" property
                 return Ok(new { okta = config });
             }
             catch (ArgumentException ex)
@@ -58,8 +59,12 @@ namespace EvcOutlookWebAddInWeb.Controllers
             }
             catch (Exception ex)
             {
-                // Log exception here
-                return InternalServerError(ex);
+                return Content(HttpStatusCode.InternalServerError, new
+                {
+                    message = ex.Message,
+                    inner = ex.InnerException?.Message,
+                    stack = ex.StackTrace
+                });
             }
         }
     }

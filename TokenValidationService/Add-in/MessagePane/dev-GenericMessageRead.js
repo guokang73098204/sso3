@@ -7,10 +7,40 @@ var ssoToken = "";
 
 var ssoProvider = window.localStorage.getItem("SSOProvider") || "AzureAD"; // Default to Azure AD
 
+// Function to set target HTML file for OAuth redirects based on current environment
+function setTargetHtmlFileFromEnvironment() {
+    const currentPath = window.location.pathname;
+    console.log(`Current path: ${currentPath}`);
+    
+    // Extract the filename from the path (e.g., "dev-GenericMessageRead.html" from "/add-in/MessagePane/dev-GenericMessageRead.html")
+    const pathParts = currentPath.split('/');
+    const filename = pathParts[pathParts.length - 1]; // Get the last part (the filename)
+    
+    let targetHtmlFile = "";
+    
+    if (filename && filename.toLowerCase().endsWith('.html')) {
+        // Use the current filename as the target
+        targetHtmlFile = filename;
+        console.log(`Target HTML file extracted from current path: ${targetHtmlFile}`);
+    } else {
+        // Log error if we can't extract filename from path
+        console.error(`Unable to retrieve the entrance message HTML file from path: ${currentPath}`);
+        console.error(`Extracted filename: ${filename}`);
+        // Don't set targetHtmlFile - leave it empty to indicate failure
+    }
+    
+    // Store the target HTML file in localStorage for OAuth callback redirect
+    localStorage.setItem("targetHtmlFile", targetHtmlFile);
+    console.log(`Environment detected. Target HTML file set to: ${targetHtmlFile}`);
+}
+
 // The Office initialize function must be run each time a new page is loaded
 Office.initialize = function (reason) {
     $(document).ready(async function () {
         console.log("Document ready, initializing components...");
+
+        // Set the target HTML file for OAuth redirects based on current environment
+        setTargetHtmlFileFromEnvironment();
 
         // The document is ready
         $("#div_message").hide();
@@ -39,7 +69,7 @@ Office.initialize = function (reason) {
             }, 1000); // 1-second delay to ensure token is stored
         } else {
             console.log("No OKTA login success detected, proceeding with SSO token retrieval...");
-            const isOkta = urlParams.has("org");
+            const isOkta = urlParams.has("cid");
 
             if (isOkta) {
                 console.log("OKTA login detected, loading organization config...");
@@ -59,26 +89,45 @@ Office.initialize = function (reason) {
 
 async function loadOrgConfig() {
     const urlParams = new URLSearchParams(window.location.search);
-    const org = urlParams.get("org") || "default"; // Default to 'default' if no org specified
-    const configUrl = `/add-in/MessagePane/config/${org}.json`;
-
-    if (!org) {
-        console.error("No organization specified in URL parameters.");
+    const cid = urlParams.get("cid"); // Get CID (Customer ID) from URL parameter
+    
+    // NEW: Call backend API with CID parameter
+    if (!cid) {
+        console.error("No CID (Customer ID) specified in URL parameters.");
         return null;
     }
 
-    try {
-        const response = await fetch(configUrl);
-        if (!response.ok) {
-            throw new Error(`Failed to load config for org ${org}: ${response.statusText}`);
-        }
-        const config = await response.json();
-        console.log("Loaded organization config:", config);
+    // Validate CID is a valid GUID format
+    const guidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    if (!guidRegex.test(cid)) {
+        console.error("Invalid CID format. Expected GUID format (e.g., 3fa85f64-5717-4562-b3fc-2c963f66afa6)");
+        return null;
+    }
 
-        localStorage.setItem("oktaOrg", org);  // Store org into local storage
+    const configUrl = `/api/oktaconfig/${cid}`;
+
+    try {
+        const response = await fetch(configUrl, {
+            method: 'GET',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json'
+            }
+        });
+        
+        if (!response.ok) {
+            throw new Error(`Failed to load config for CID ${cid}: ${response.statusText}`);
+        }
+        
+        const config = await response.json();
+        console.log("Loaded organization config from database:", config);
+
+        localStorage.setItem("oktaCid", cid);  // Store CID into local storage
+        console.log("Stored oktaCid:", cid);
+        
         setupOktaSignIn(config);
     } catch (error) {
-        console.error("Error loading organization config:", error);
+        console.error("Error loading organization config from database:", error);
         return null;
     }
 }
@@ -90,6 +139,11 @@ async function setupOktaSignIn(config) {
     }
 
     const { clientId, domain, redirectUri } = config.okta;
+
+    // Debug logs for OKTA configuration
+    console.log("OKTA clientId:", clientId);
+    console.log("OKTA domain:", domain);
+    console.log("OKTA redirectUri:", redirectUri);
 
     if (!clientId || !domain || !redirectUri) {
         console.error("Incomplete Okta config. Expected clientId, domain, and redirectUri.");
@@ -174,53 +228,54 @@ function getAzureAdToken() {
     }
 }
 
-// // Function to retrieve Okta token
-// async function getOktaToken() {
-//     var clientId = "0oante5hcoQc02NUp5d7"; // Replace with your OKTA Client ID
-//     var oktaDomain = "https://dev-47544291.okta.com"; // Replace with your OKTA Org URL
-//     var redirectUri = "https://localhost:44359/api/auth/okta/callback"; // Ensure this matches OKTA settings
-
-//     // Generate a secure random code verifier
-//     var codeVerifier = generateCodeVerifier();
-//     localStorage.setItem("codeVerifier", codeVerifier);
-
-//     // Create a code challenge using SHA-256
-//     var codeChallenge = await generateCodeChallenge(codeVerifier);
-
-//     // Construct OKTA authorization URL
-//     var authUrl = `${oktaDomain}/oauth2/default/v1/authorize?client_id=${clientId}`
-//         + `&response_type=code`
-//         + `&scope=openid profile email`
-//         + `&redirect_uri=${encodeURIComponent(redirectUri)}`
-//         + `&state=12345`
-//         + `&nonce=67890`
-//         + `&code_challenge=${codeChallenge}`
-//         + `&code_challenge_method=S256`
-//         + `&prompt=login`;  // Ensures OKTA always asks for credentials
-
-//     // Redirect to OKTA login
-//     window.location.href = authUrl;
-// }
-
 // Function to retrieve Okta token
 async function getOktaToken() {
 
     const urlParams = new URLSearchParams(window.location.search);
-    const org = urlParams.get("org") || "default"; // Default to 'default
-    if (!org) {
-        console.error("No organization specified in URL parameters.");
+    const cid = urlParams.get("cid"); // Get CID (Customer ID) from URL parameter
+    
+    if (!cid) {
+        console.error("No CID (Customer ID) specified in URL parameters.");
         return;
     }
-    // Load organization-specific configuration
-    const configUrl = `/add-in/MessagePane/config/${org}.json`;
-    const response = await fetch(configUrl);
+    
+    // NEW: Load customer-specific configuration from database via API
+    const configUrl = `/api/oktaconfig/${cid}`;
+    const response = await fetch(configUrl, {
+        method: 'GET',
+        headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+        }
+    });
+    
+    if (!response.ok) {
+        console.error(`Failed to load OKTA config: ${response.statusText}`);
+        return;
+    }
+    
     const config = await response.json();
+    console.log("Loaded OKTA config for token generation:", config);
+
+    // Store the organization info in localStorage BEFORE redirecting
+    localStorage.setItem("oktaCid", cid);
+    console.log("Stored oktaCid:", cid);
 
     const { clientId, domain, redirectUri } = config.okta || {};
-    
+
     // Generate a secure random code verifier
     var codeVerifier = generateCodeVerifier();
     localStorage.setItem("codeVerifier", codeVerifier);
+
+    // Generate random state and nonce for security
+    var state = generateRandomString(32);
+    var nonce = generateRandomString(32);
+    
+    // Store state and nonce in sessionStorage for validation
+    sessionStorage.setItem("oktaState", state);
+    sessionStorage.setItem("oktaNonce", nonce);
+    console.log("Generated and stored state:", state);
+    console.log("Generated and stored nonce:", nonce);
 
     // Create a code challenge using SHA-256
     var codeChallenge = await generateCodeChallenge(codeVerifier);
@@ -230,17 +285,35 @@ async function getOktaToken() {
         + `&response_type=code`
         + `&scope=openid profile email`
         + `&redirect_uri=${encodeURIComponent(redirectUri)}`
-        + `&state=12345`
-        + `&nonce=67890`
+        + `&state=${state}`
+        + `&nonce=${nonce}`
         + `&code_challenge=${codeChallenge}`
         + `&code_challenge_method=S256`
         + `&prompt=login`;  // Ensures OKTA always asks for credentials
+
+    // Debug: Show what's in localStorage before redirect
+    console.log("Before OKTA redirect - localStorage contents:");
+    console.log("oktaCid:", localStorage.getItem("oktaCid"));
+    console.log("codeVerifier:", localStorage.getItem("codeVerifier"));
 
     // Redirect to OKTA login
     window.location.href = authUrl;
 }
 
-// Function to generate a random code verifier (43-128 chars)
+// Function to generate a random string for state and nonce
+function generateRandomString(length = 32) {
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+    let result = '';
+    const array = new Uint8Array(length);
+    window.crypto.getRandomValues(array);
+    
+    for (let i = 0; i < length; i++) {
+        result += chars.charAt(array[i] % chars.length);
+    }
+    return result;
+}
+
+// Function to generate a random code verifier
 function generateCodeVerifier() {
     var array = new Uint8Array(32);
     window.crypto.getRandomValues(array);
